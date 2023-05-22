@@ -139,7 +139,6 @@ BOARD_FLASH_BLOCK_SIZE := 131072 # (BOARD_KERNEL_PAGESIZE * 64)
 #    $(KERNEL_MODULES_OUT)/audio_native.ko \
 #    $(KERNEL_MODULES_OUT)/audio_machine_holi.ko \
 #    $(KERNEL_MODULES_OUT)/audio_snd_event.ko \
-#    $(KERNEL_MODULES_OUT)/qca_cld3_wlan.ko \
 #    $(KERNEL_MODULES_OUT)/wil6210.ko \
 #    $(KERNEL_MODULES_OUT)/msm_11ad_proxy.ko \
 #    $(KERNEL_MODULES_OUT)/br_netfilter.ko \
@@ -299,17 +298,17 @@ SOONG_CONFIG_perf_ioctl := true
 #-----------------------------------------------------------------
 # wlan specific
 #-----------------------------------------------------------------
-#ifeq ($(strip $(BOARD_HAS_QCOM_WLAN)),true)
-#ifeq ($(TARGET_USES_QMAA), true)
-#ifneq ($(TARGET_USES_QMAA_OVERRIDE_WLAN), true)
-#include device/qcom/wlan/default/BoardConfigWlan.mk
-#else
-#include device/qcom/wlan/holi/BoardConfigWlan.mk
-#endif
-#else
-#include device/qcom/wlan/holi/BoardConfigWlan.mk
-#endif
-#endif
+ifeq ($(strip $(BOARD_HAS_QCOM_WLAN)),true)
+ifeq ($(TARGET_USES_QMAA), true)
+ifneq ($(TARGET_USES_QMAA_OVERRIDE_WLAN), true)
+include device/qcom/wlan/default/BoardConfigWlan.mk
+else
+include device/qcom/wlan/blair/BoardConfigWlan.mk
+endif
+else
+include device/qcom/wlan/blair/BoardConfigWlan.mk
+endif
+endif
 
 #################################################################################
 # This is the End of BoardConfig.mk file.
