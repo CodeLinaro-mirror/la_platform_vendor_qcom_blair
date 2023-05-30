@@ -391,6 +391,8 @@ DEVICE_FRAMEWORK_MANIFEST_FILE := device/qcom/blair/framework_manifest.xml
 # Enable compilation of image_generation_tool
 TARGET_USES_IMAGE_GEN_TOOL := true
 
+DEVICE_MANIFEST_FILE := device/qcom/blair/manifest.xml
+
 # QCV allows multiple chipsets to be supported on a single vendor.
 # Add vintf device manifests for chipsets in pineapple QCV family below.
 ifeq ($(TARGET_USES_QMAA), true)
