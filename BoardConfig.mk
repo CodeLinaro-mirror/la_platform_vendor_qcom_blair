@@ -6,9 +6,6 @@
 
 BOARD_SYSTEMSDK_VERSIONS := 33
 
-TARGET_BOARD_PLATFORM := blair
-TARGET_BOOTLOADER_BOARD_NAME := blair
-
 TARGET_ARCH := arm64
 TARGET_ARCH_VARIANT := armv8-a
 TARGET_CPU_ABI := arm64-v8a
@@ -18,15 +15,17 @@ TARGET_CPU_VARIANT := kryo300
 
 TARGET_NO_BOOTLOADER := false
 TARGET_USES_UEFI := true
+TARGET_USES_REMOTEPROC := true
 TARGET_NO_KERNEL := false
 TARGET_SIGNONLY_BOOTLOADER := true
-TARGET_USES_REMOTEPROC := true
 
 ifeq ($(TARGET_NO_KERNEL), true)
-BOARD_PREBUILT_BOOTIMAGE := device/qcom/pineapple/boot.img
+BOARD_PREBUILT_BOOTIMAGE := device/qcom/blair/boot.img
 BOOT_OS_VERSION = $(PLATFORM_VERSION_LAST_STABLE)
 BOOT_SECURITY_PATCH = $(PLATFORM_SECURITY_PATCH)
 endif
+
+BOARD_RAMDISK_USE_LZ4 := true
 
 -include $(QCPATH)/common/blair/BoardConfigVendor.mk
 
@@ -34,7 +33,8 @@ SECTOOLS_SECURITY_PROFILE := $(QCPATH)/securemsm/security_profiles/pineapple_tz_
 
 USE_OPENGL_RENDERER := true
 
-#Generate DTBO image
+# TODO: Enable it back when we have a path forward
+# Disable generation of dtbo.img
 BOARD_KERNEL_SEPARATED_DTBO := false
 
 ### Dynamic partition Handling
@@ -54,22 +54,18 @@ ifeq ($(BOARD_KERNEL_SEPARATED_DTBO),true)
 endif
 BOARD_SUPER_PARTITION_GROUPS := qti_dynamic_partitions
 BOARD_QTI_DYNAMIC_PARTITIONS_SIZE := 6438256640
-BOARD_QTI_DYNAMIC_PARTITIONS_PARTITION_LIST := vendor odm vendor_dlkm system_dlkm
+BOARD_QTI_DYNAMIC_PARTITIONS_PARTITION_LIST := vendor vendor_dlkm system_dlkm odm
 BOARD_RECOVERYIMAGE_PARTITION_SIZE := 0x06400000
-
-# Enable compilation of system_dlkm image
-BOARD_USES_SYSTEM_DLKMIMAGE := true
-TARGET_COPY_OUT_SYSTEM_DLKM := system_dlkm
-BOARD_SYSTEM_DLKMIMAGE_FILE_SYSTEM_TYPE := ext4
-
-BOARD_USES_VENDOR_DLKMIMAGE := true
-TARGET_COPY_OUT_VENDOR_DLKM := vendor_dlkm
-BOARD_VENDOR_DLKMIMAGE_FILE_SYSTEM_TYPE := ext4
-
 
 TARGET_COPY_OUT_ODM := odm
 BOARD_ODMIMAGE_FILE_SYSTEM_TYPE := ext4
-AB_OTA_PARTITIONS ?= boot vendor_boot vendor system_dlkm odm dtbo vbmeta vendor_dlkm
+ifeq ($(ENABLE_AB), true)
+ifeq ($(BOARD_AVB_ENABLE),true)
+AB_OTA_PARTITIONS ?= boot init_boot vendor_boot recovery vendor vendor_dlkm system_dlkm odm dtbo vbmeta
+else
+AB_OTA_PARTITIONS ?= boot init_boot vendor_boot recovery vendor vendor_dlkm system_dlkm odm dtbo
+endif
+endif
 BOARD_EXT4_SHARE_DUP_BLOCKS := true
 
 ifeq ($(ENABLE_AB), true)
@@ -84,9 +80,6 @@ BOARD_CACHEIMAGE_PARTITION_SIZE := 268435456
 BOARD_CACHEIMAGE_FILE_SYSTEM_TYPE := ext4
 endif
 
-BOARD_USES_METADATA_PARTITION := true
-BOARD_METADATAIMAGE_FILE_SYSTEM_TYPE := f2fs
-
 #Enable compilation of oem-extensions to recovery
 #These need to be explicitly
 ifneq ($(AB_OTA_UPDATER),true)
@@ -96,68 +89,60 @@ endif
 TARGET_COPY_OUT_VENDOR := vendor
 BOARD_PROPERTY_OVERRIDES_SPLIT_ENABLED := true
 
+BOARD_USES_VENDOR_DLKMIMAGE := true
+TARGET_COPY_OUT_VENDOR_DLKM := vendor_dlkm
+BOARD_VENDOR_DLKMIMAGE_FILE_SYSTEM_TYPE := ext4
+
+# Enable compilation of system_dlkm image
+BOARD_USES_SYSTEM_DLKMIMAGE := true
+TARGET_COPY_OUT_SYSTEM_DLKM := system_dlkm
+BOARD_SYSTEM_DLKMIMAGE_FILE_SYSTEM_TYPE := ext4
+
+#Enable Metadata compilation and adding metadata related attributes
+BOARD_USES_METADATA_PARTITION := true
+BOARD_METADATAIMAGE_FILE_SYSTEM_TYPE := f2fs
+BOARD_METADATAIMAGE_PARTITION_SIZE := 67108864
+
 TARGET_USERIMAGES_USE_EXT4 := true
 TARGET_USERIMAGES_USE_F2FS := true
 BOARD_SYSTEMIMAGE_FILE_SYSTEM_TYPE := ext4
 BOARD_USERDATAIMAGE_FILE_SYSTEM_TYPE := f2fs
 BOARD_BOOTIMAGE_PARTITION_SIZE := 0x06000000
-BOARD_INIT_BOOT_IMAGE_PARTITION_SIZE := 0x00800000
 BOARD_KERNEL-GKI_BOOTIMAGE_PARTITION_SIZE := $(BOARD_BOOTIMAGE_PARTITION_SIZE)
+BOARD_INIT_BOOT_IMAGE_PARTITION_SIZE := 0x00800000
 BOARD_VENDOR_BOOTIMAGE_PARTITION_SIZE := 0x06000000
-BOARD_USERDATAIMAGE_PARTITION_SIZE := 17179869184
+BOARD_USERDATAIMAGE_PARTITION_SIZE := 48318382080
 BOARD_PERSISTIMAGE_PARTITION_SIZE := 33554432
 BOARD_PERSISTIMAGE_FILE_SYSTEM_TYPE := ext4
-BOARD_METADATAIMAGE_PARTITION_SIZE := 67108864
 BOARD_DTBOIMG_PARTITION_SIZE := 0x0800000
 BOARD_VENDORIMAGE_FILE_SYSTEM_TYPE := ext4
 BOARD_FLASH_BLOCK_SIZE := 131072 # (BOARD_KERNEL_PAGESIZE * 64)
 
-#BOARD_VENDOR_KERNEL_MODULES := \
-#    $(KERNEL_MODULES_OUT)/audio_apr.ko \
-#    $(KERNEL_MODULES_OUT)/audio_q6_pdr.ko \
-#    $(KERNEL_MODULES_OUT)/audio_q6_notifier.ko \
-#    $(KERNEL_MODULES_OUT)/audio_adsp_loader.ko \
-#    $(KERNEL_MODULES_OUT)/audio_q6.ko \
-#    $(KERNEL_MODULES_OUT)/audio_usf.ko \
-#    $(KERNEL_MODULES_OUT)/audio_pinctrl_lpi.ko \
-#    $(KERNEL_MODULES_OUT)/audio_swr.ko \
-#    $(KERNEL_MODULES_OUT)/audio_wcd_core.ko \
-#    $(KERNEL_MODULES_OUT)/audio_swr_ctrl.ko \
-#    $(KERNEL_MODULES_OUT)/audio_wsa881x_analog.ko \
-#    $(KERNEL_MODULES_OUT)/audio_platform.ko \
-#    $(KERNEL_MODULES_OUT)/audio_stub.ko \
-#    $(KERNEL_MODULES_OUT)/audio_wcd9xxx.ko \
-#    $(KERNEL_MODULES_OUT)/audio_mbhc.ko \
-#    $(KERNEL_MODULES_OUT)/audio_wcd938x.ko \
-#    $(KERNEL_MODULES_OUT)/audio_wcd938x_slave.ko \
-#    $(KERNEL_MODULES_OUT)/audio_wcd937x.ko \
-#    $(KERNEL_MODULES_OUT)/audio_wcd937x_slave.ko \
-#    $(KERNEL_MODULES_OUT)/audio_bolero_cdc.ko \
-#    $(KERNEL_MODULES_OUT)/audio_va_macro.ko \
-#    $(KERNEL_MODULES_OUT)/audio_rx_macro.ko \
-#    $(KERNEL_MODULES_OUT)/audio_tx_macro.ko \
-#    $(KERNEL_MODULES_OUT)/audio_native.ko \
-#    $(KERNEL_MODULES_OUT)/audio_machine_holi.ko \
-#    $(KERNEL_MODULES_OUT)/audio_snd_event.ko \
-#    $(KERNEL_MODULES_OUT)/wil6210.ko \
-#    $(KERNEL_MODULES_OUT)/msm_11ad_proxy.ko \
-#    $(KERNEL_MODULES_OUT)/br_netfilter.ko \
-#    $(KERNEL_MODULES_OUT)/gspca_main.ko \
-#    $(KERNEL_MODULES_OUT)/lcd.ko \
-#    $(KERNEL_MODULES_OUT)/llcc_perfmon.ko \
+# Use sha256 hash algorithm for system_dlkm partition
+BOARD_AVB_SYSTEM_DLKM_ADD_HASHTREE_FOOTER_ARGS += --hash_algorithm sha256
+BOARD_AVB_VENDOR_ADD_HASHTREE_FOOTER_ARGS += --hash_algorithm sha256
+BOARD_AVB_VENDOR_DLKM_ADD_HASHTREE_FOOTER_ARGS += --hash_algorithm sha256
+BOARD_AVB_ODM_ADD_HASHTREE_FOOTER_ARGS += --hash_algorithm sha256
 
-# check for for userdebug and eng build variants and install the appropriate modules
-#ifneq (,$(filter userdebug eng, $(TARGET_BUILD_VARIANT)))
-#ifeq (,$(findstring perf_defconfig, $(KERNEL_DEFCONFIG)))
-#BOARD_VENDOR_KERNEL_MODULES += $(KERNEL_MODULES_OUT)/atomic64_test.ko
-#BOARD_VENDOR_KERNEL_MODULES += $(KERNEL_MODULES_OUT)/lkdtm.ko
-#BOARD_VENDOR_KERNEL_MODULES += $(KERNEL_MODULES_OUT)/locktorture.ko
-#BOARD_VENDOR_KERNEL_MODULES += $(KERNEL_MODULES_OUT)/rcutorture.ko
-#BOARD_VENDOR_KERNEL_MODULES += $(KERNEL_MODULES_OUT)/test_user_copy.ko
-#BOARD_VENDOR_KERNEL_MODULES += $(KERNEL_MODULES_OUT)/torture.ko
-#endif
-#endif
+TARGET_USES_ION := true
+TARGET_USES_NEW_ION_API := true
 
+BOARD_KERNEL_CMDLINE := console=ttyMSM0,115200n8 earlycon=msm_geni_serial,0x04C8C000 androidboot.console=ttyMSM0 lpm_levels.sleep_disabled=1 video=vfb:640x400,bpp=32,memsize=3072000 msm_rtb.filter=0x237 service_locator.enable=1 androidboot.usbcontroller=4e00000.dwc3 swiotlb=0 loop.max_part=7 cgroup.memory=nokmem,nosocket iptable_raw.raw_before_defrag=1 ip6table_raw.raw_before_defrag=1 loglevel=8 printk.devkmsg=on androidboot.selinux=permissive
+
+BOARD_BOOTCONFIG := androidboot.hardware=qcom androidboot.memcg=1 androidboot.load_modules_parallel=true
+
+# TARGET_CONSOLE_ENABLED allows to override the default kernel configuration
+# true  -- override kernel configuration to enable console
+# false -- override kernel configuration to disable console
+# <blank> (default) -- use kernel default configuration
+ifeq ($(TARGET_CONSOLE_ENABLED),true)
+BOARD_KERNEL_CMDLINE += console=ttyMSM0,115200n8 earlycon qcom_geni_serial.con_enabled=1
+BOARD_BOOTCONFIG += androidboot.console=ttyMSM0
+else
+ifeq ($(TARGET_CONSOLE_ENABLED),false)
+BOARD_KERNEL_CMDLINE += qcom_geni_serial.con_enabled=0
+endif
+endif
 
 ifeq (,$(findstring -qgki-debug_defconfig,$(KERNEL_DEFCONFIG)))
 $(warning #### GKI config ####)
@@ -212,12 +197,6 @@ $(warning #### QGKI config ####)
 endif
 
 BOARD_DO_NOT_STRIP_VENDOR_MODULES := true
-TARGET_USES_ION := true
-TARGET_USES_NEW_ION_API :=true
-
-BOARD_KERNEL_CMDLINE := console=ttyMSM0,115200n8 earlycon=msm_geni_serial,0x04C8C000 androidboot.console=ttyMSM0 lpm_levels.sleep_disabled=1 video=vfb:640x400,bpp=32,memsize=3072000 msm_rtb.filter=0x237 service_locator.enable=1 androidboot.usbcontroller=4e00000.dwc3 swiotlb=0 loop.max_part=7 cgroup.memory=nokmem,nosocket iptable_raw.raw_before_defrag=1 ip6table_raw.raw_before_defrag=1 loglevel=8 printk.devkmsg=on androidboot.selinux=permissive
-
-BOARD_BOOTCONFIG := androidboot.hardware=qcom androidboot.memcg=1 androidboot.load_modules_parallel=true
 
 BOARD_KERNEL_BASE        := 0x00000000
 BOARD_KERNEL_PAGESIZE    := 4096
@@ -241,6 +220,7 @@ TARGET_INIT_VENDOR_LIB := libinit_msm
 
 #Disable appended dtb.
 TARGET_KERNEL_APPEND_DTB := false
+# Compile without full kernel source
 TARGET_COMPILE_WITH_MSM_KERNEL := false
 
 #Enable dtb in boot image and boot image header version 3 support.
@@ -260,9 +240,6 @@ TARGET_PD_SERVICE_ENABLED := true
 
 #Enable peripheral manager
 TARGET_PER_MGR_ENABLED := true
-
-#Enable vm support
-TARGET_ENABLE_VM_SUPPORT := true
 
 ifeq ($(HOST_OS),linux)
     ifeq ($(WITH_DEXPREOPT),)
