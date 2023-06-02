@@ -86,7 +86,7 @@ TARGET_USES_QMAA_OVERRIDE_GFX     := true
 TARGET_USES_QMAA_OVERRIDE_GPS     := true
 TARGET_USES_QMAA_OVERRIDE_ANDROID_RECOVERY := true
 TARGET_USES_QMAA_OVERRIDE_ANDROID_CORE := true
-#TARGET_USES_QMAA_OVERRIDE_WLAN    := true
+TARGET_USES_QMAA_OVERRIDE_WLAN    := true
 TARGET_USES_QMAA_OVERRIDE_DPM  := true
 TARGET_USES_QMAA_OVERRIDE_BLUETOOTH   := true
 TARGET_USES_QMAA_OVERRIDE_FM  := true
@@ -219,15 +219,15 @@ PRODUCT_MODEL := Blair for arm64
 #----------------------------------------------------------------------
 # wlan specific
 #----------------------------------------------------------------------
-#ifeq ($(TARGET_USES_QMAA), true)
-#ifneq ($(TARGET_USES_QMAA_OVERRIDE_WLAN), true)
-#include device/qcom/wlan/default/wlan.mk
-#else
-#include device/qcom/wlan/blair/wlan.mk
-#endif
-#else
-#include device/qcom/wlan/blair/wlan.mk
-#endif
+ifeq ($(TARGET_USES_QMAA), true)
+ifneq ($(TARGET_USES_QMAA_OVERRIDE_WLAN), true)
+include device/qcom/wlan/default/wlan.mk
+else
+include device/qcom/wlan/blair/wlan.mk
+endif
+else
+include device/qcom/wlan/blair/wlan.mk
+endif
 
 #----------------------------------------------------------------------
 # perf specific
