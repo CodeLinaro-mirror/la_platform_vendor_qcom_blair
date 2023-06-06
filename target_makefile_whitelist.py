@@ -99,7 +99,7 @@ VENDOR_FOREACH_WHITELIST = {
     "vendor/qcom/proprietary/android-power-noship/powermodule-vendor-product.mk",
     "vendor/qcom/proprietary/bluetooth/build/bt-vendor-proprietary-product.mk",
     "vendor/qcom/proprietary/perf-core/profiles.mk",
-    "vendor/qcom/proprietary/video/ship/video-vendor-modules.mk",
+    "vendor/qcom/proprietary/video/ship/media-external-product.mk",
 
 }
 
@@ -162,7 +162,9 @@ VENDOR_MACRO_WHITELIST = {
     "vendor/qcom/proprietary/spu-internal/config/sp_hlos_tests_product.mk",
     "vendor/qcom/proprietary/stnfc-firmware/nfc_proprietary_product.mk",
     "vendor/qcom/proprietary/video/binship/media-product.mk",
-    "vendor/qcom/proprietary/video/ship/video-vendor-modules.mk",
+    "vendor/qcom/proprietary/video/ship/media-codec2-product.mk",
+    "vendor/qcom/proprietary/video/ship/media-external-product.mk",
+    "vendor/qcom/proprietary/video/ship/media-noship-product.mk",
     "vendor/qcom/proprietary/vpp/config/vpp-vendor-board.mk",
 
 }
@@ -184,6 +186,6 @@ VENDOR_SOONG_WHITELIST = {
     "vendor/qcom/proprietary/perf-core/configs/perf-core-product-vendor.mk",
     "vendor/qcom/proprietary/chi-cdk/configs/product.mk",
     "vendor/qcom/proprietary/techpack/artifacts/xr/config/xr-artifacts-product-proprietary.mk",
-    "vendor/qcom/proprietary/video/ship/video-vendor-modules.mk",
+    "vendor/qcom/proprietary/video/ship/media-external-product.mk",
 
 }
