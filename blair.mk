@@ -1,13 +1,16 @@
-BUILD_BROKEN_DUP_RULES := true
-TEMPORARY_DISABLE_PATH_RESTRICTIONS := true
-RELAX_USES_LIBRARY_CHECK := true
-TARGET_SUPPORTS_64_BIT_ONLY := true
-
 TARGET_BOARD_PLATFORM := blair
+TARGET_BOOTLOADER_BOARD_NAME := blair
+
+BUILD_BROKEN_DUP_RULES := true
+RELAX_USES_LIBRARY_CHECK := true
+
+#Flag to Enable 64 bit only configuration
+TARGET_SUPPORTS_64_BIT_ONLY := true
 
 # Default Android A/B configuration
 ENABLE_AB ?= true
 
+# Enable virtual A/B
 ENABLE_VIRTUAL_AB := true
 # Enable virtual A/B compression
 $(call inherit-product, $(SRC_TARGET_DIR)/product/generic_ramdisk.mk)
@@ -18,14 +21,27 @@ PRODUCT_VENDOR_PROPERTIES += ro.virtual_ab.compression.threads=true
 # Enable debugfs restrictions
 PRODUCT_SET_DEBUGFS_RESTRICTIONS := true
 
-SHIPPING_API_LEVEL := 30
-PRODUCT_SHIPPING_API_LEVEL := $(SHIPPING_API_LEVEL)
+#Enable vm support
+TARGET_ENABLE_VM_SUPPORT := true
 
-# Switch out sdcardfs for fusefs for emulated storage
+#Enable SMCI-Listeners.
+TARGET_ENABLE_SMCI_SYSLISTENER := true
+
+# true: earlycon and console enabled
+# false: console explicitly disabled
+# <empty>: default from kernel
+TARGET_CONSOLE_ENABLED ?=
+
 $(call inherit-product, $(SRC_TARGET_DIR)/product/emulated_storage.mk)
 TARGET_SUPPORTS_64_BIT_APPS := true
+
+# Set GRF/Vendor freeze properties
 BOARD_SHIPPING_API_LEVEL := 30
 BOARD_API_LEVEL := 30
+
+# Set SoC manufacturer property
+PRODUCT_PROPERTY_OVERRIDES += \
+    ro.soc.manufacturer=QTI
 
 # For QSSI builds, we should skip building the system image. Instead we build the
 # "non-system" images (that we support).
@@ -73,6 +89,13 @@ SYSTEMEXT_SEPARATE_PARTITION_ENABLE := true
 #false means QMAA is disabled for system
 
 TARGET_USES_QMAA := false
+
+#QMAA flag which is set to incorporate any generic dependencies
+#required for the boot to UI flow in a QMAA enabled target.
+#Set to false when all target level depenencies are met with
+#actual full blown implementations.
+TARGET_USES_QMAA_RECOMMENDED_BOOT_CONFIG := false
+
 #QMAA tech team flag to override global QMAA per tech team
 #true means overriding global QMAA for this tech area
 #false means using global, no override
@@ -87,30 +110,46 @@ TARGET_USES_QMAA_OVERRIDE_GPS     := true
 TARGET_USES_QMAA_OVERRIDE_ANDROID_RECOVERY := true
 TARGET_USES_QMAA_OVERRIDE_ANDROID_CORE := true
 TARGET_USES_QMAA_OVERRIDE_WLAN    := true
-TARGET_USES_QMAA_OVERRIDE_DPM  := true
 TARGET_USES_QMAA_OVERRIDE_BLUETOOTH   := true
 TARGET_USES_QMAA_OVERRIDE_FM  := true
 TARGET_USES_QMAA_OVERRIDE_CVP  := true
 TARGET_USES_QMAA_OVERRIDE_FASTCV  := true
 TARGET_USES_QMAA_OVERRIDE_SCVE  := true
 TARGET_USES_QMAA_OVERRIDE_OPENVX  := true
-TARGET_USES_QMAA_OVERRIDE_DIAG := true
-TARGET_USES_QMAA_OVERRIDE_FTM := true
 TARGET_USES_QMAA_OVERRIDE_DATA := true
 TARGET_USES_QMAA_OVERRIDE_DATA_NET := true
 TARGET_USES_QMAA_OVERRIDE_MSM_BUS_MODULE := true
 TARGET_USES_QMAA_OVERRIDE_KERNEL_TESTS_INTERNAL := true
 TARGET_USES_QMAA_OVERRIDE_MSMIRQBALANCE := true
-TARGET_USES_QMAA_OVERRIDE_VIBRATOR := true
-TARGET_USES_QMAA_OVERRIDE_DRM     := true
+TARGET_USES_QMAA_OVERRIDE_DRM    := true
 TARGET_USES_QMAA_OVERRIDE_KMGK := true
+TARGET_USES_QMAA_OVERRIDE_MSMIRQBALANCE := true
 TARGET_USES_QMAA_OVERRIDE_VPP := true
 TARGET_USES_QMAA_OVERRIDE_GP := true
+TARGET_USES_QMAA_OVERRIDE_BIOMETRICS := true
 TARGET_USES_QMAA_OVERRIDE_SPCOM_UTEST := true
 TARGET_USES_QMAA_OVERRIDE_PERF := true
+TARGET_USES_QMAA_OVERRIDE_SENSORS := true
+TARGET_USES_QMAA_OVERRIDE_SYNX := true
+TARGET_USES_QMAA_OVERRIDE_SECUREMSM_TESTS := true
+TARGET_USES_QMAA_OVERRIDE_SOTER := true
+TARGET_USES_QMAA_OVERRIDE_REMOTE_EFS := true
+TARGET_USES_QMAA_OVERRIDE_TFTP := true
+TARGET_USES_QMAA_OVERRIDE_EID := true
+TARGET_USES_QMAA_OVERRIDE_USB := true
+TARGET_USES_QMAA_OVERRIDE_DPM := true
+TARGET_USES_QMAA_OVERRIDE_DIAG := true
+TARGET_USES_QMAA_OVERRIDE_FTM := true
+TARGET_USES_QMAA_OVERRIDE_VIBRATOR := true
+TARGET_USES_QMAA_OVERRIDE_FASTRPC := true
 
 #Full QMAA HAL List
 QMAA_HAL_LIST := audio video camera display sensors gps
+
+ifeq ($(TARGET_USES_QMAA), true)
+PRODUCT_PROPERTY_OVERRIDES += \
+    ro.vendor.confqmaa=true
+endif
 
 ###########
 #QMAA flags ends
@@ -130,6 +169,8 @@ AEye\
 AON\
 SnapdragonCamera\
 
+SHIPPING_API_LEVEL := 30
+PRODUCT_SHIPPING_API_LEVEL := 30
 
 # Set kernel version and ion flags
 TARGET_KERNEL_VERSION := 5.15
@@ -138,6 +179,7 @@ TARGET_USES_NEW_ION := true
 # Disable DLKM generation until build support is available
 TARGET_KERNEL_DLKM_DISABLE := false
 
+# Tech specific flags
 TARGET_KERNEL_DLKM_AUDIO_OVERRIDE := true
 TARGET_KERNEL_DLKM_BT_OVERRIDE := true
 TARGET_KERNEL_DLKM_CAMERA_OVERRIDE := true
@@ -158,15 +200,15 @@ TARGET_KERNEL_DLKM_SYNX_OVERRIDE := true
 TARGET_KERNEL_DLKM_DATAIPA_OVERRIDE := true
 TARGET_KERNEL_DLKM_FASTRPC_OVERRIDE := true
 
-# Tech specific flags
+
 #####Dynamic partition Handling
 ###
 #### Turning this flag to TRUE will enable dynamic partition/super image creation.
 PRODUCT_BUILD_ODM_IMAGE := true
 PRODUCT_USE_DYNAMIC_PARTITIONS := true
 PRODUCT_PACKAGES += fastbootd
-# Add default implementation of fastboot HAL.
-PRODUCT_PACKAGES += android.hardware.fastboot@1.0-impl-mock
+# Add default implementation of fastboot AIDL.
+PRODUCT_PACKAGES += android.hardware.fastboot-service.example_recovery
 
 ifeq ($(ENABLE_AB), true)
     PRODUCT_COPY_FILES += $(LOCAL_PATH)/default/fstab.qcom:$(TARGET_COPY_OUT_VENDOR_RAMDISK)/first_stage_ramdisk/fstab.default
@@ -180,8 +222,6 @@ BOARD_AVB_VBMETA_SYSTEM_KEY_PATH := external/avb/test/data/testkey_rsa2048.pem
 BOARD_AVB_VBMETA_SYSTEM_ALGORITHM := SHA256_RSA2048
 BOARD_AVB_VBMETA_SYSTEM_ROLLBACK_INDEX := $(PLATFORM_SECURITY_PATCH_TIMESTAMP)
 BOARD_AVB_VBMETA_SYSTEM_ROLLBACK_INDEX_LOCATION := 2
-
-#$(call inherit-product, build/make/target/product/gsi_keys.mk)
 
 ifneq ("$(wildcard device/qcom/$(TARGET_BOARD_PLATFORM)-kernel/vendor_dlkm/system_dlkm.modules.blocklist)", "")
 PRODUCT_COPY_FILES += device/qcom/$(TARGET_BOARD_PLATFORM)-kernel/vendor_dlkm/system_dlkm.modules.blocklist:$(TARGET_COPY_OUT_VENDOR_DLKM)/lib/modules/system_dlkm.modules.blocklist
@@ -275,22 +315,6 @@ PRODUCT_PROPERTY_OVERRIDES += \
 
 TARGET_ENABLE_QC_AV_ENHANCEMENTS := true
 
-# Enable incremental FS feature
-PRODUCT_PROPERTY_OVERRIDES += ro.incremental.enable=1
-
-PRODUCT_PROPERTY_OVERRIDES += \
-    ro.soc.manufacturer=QTI
-
-PRODUCT_PACKAGES += init.qti.early_init.sh
-
-###########
-# Kernel configurations
-#Enable llvm support for kernel
-KERNEL_LLVM_SUPPORT := true
-#Enable sd-llvm support for kernel
-KERNEL_SD_LLVM_SUPPORT := false
-
-
 ###########
 # Target configurations
 
@@ -342,6 +366,8 @@ PRODUCT_PACKAGES += \
 endif
 
 # Enable incremental fs
+PRODUCT_PROPERTY_OVERRIDES += \
+    ro.incremental.enable=yes
 
 PRODUCT_HOST_PACKAGES += \
     configstore_xmlparser
@@ -363,7 +389,6 @@ PRODUCT_PACKAGES += libqrtr
 # diag-router
 TARGET_HAS_DIAG_ROUTER := true
 
-
 # f2fs utilities
 PRODUCT_PACKAGES += \
     sg_write_buffer \
@@ -379,13 +404,6 @@ AB_OTA_POSTINSTALL_CONFIG += \
     POSTINSTALL_PATH_vendor=bin/checkpoint_gc \
     FILESYSTEM_TYPE_vendor=ext4 \
     POSTINSTALL_OPTIONAL_vendor=true
-
-# Camera configuration file. Shared by passthrough/binderized camera HAL
-PRODUCT_PACKAGES += camera.device@3.2-impl
-PRODUCT_PACKAGES += camera.device@1.0-impl
-PRODUCT_PACKAGES += android.hardware.camera.provider@2.4-impl
-# Enable binderized camera HAL
-PRODUCT_PACKAGES += android.hardware.camera.provider@2.4-service_64
 
 DEVICE_FRAMEWORK_MANIFEST_FILE := device/qcom/blair/framework_manifest.xml
 # Enable compilation of image_generation_tool
