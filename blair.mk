@@ -36,8 +36,8 @@ $(call inherit-product, $(SRC_TARGET_DIR)/product/emulated_storage.mk)
 TARGET_SUPPORTS_64_BIT_APPS := true
 
 # Set GRF/Vendor freeze properties
-BOARD_SHIPPING_API_LEVEL := 30
-BOARD_API_LEVEL := 30
+BOARD_SHIPPING_API_LEVEL := 34
+BOARD_API_LEVEL := 34
 
 # Set SoC manufacturer property
 PRODUCT_PROPERTY_OVERRIDES += \
@@ -169,8 +169,8 @@ AEye\
 AON\
 SnapdragonCamera\
 
-SHIPPING_API_LEVEL := 30
-PRODUCT_SHIPPING_API_LEVEL := 30
+SHIPPING_API_LEVEL := 34
+PRODUCT_SHIPPING_API_LEVEL := 34
 
 # Set kernel version and ion flags
 TARGET_KERNEL_VERSION := 5.15
@@ -483,6 +483,7 @@ PRODUCT_VENDOR_MOVE_ENABLED := true
 PRODUCT_COMPATIBLE_PROPERTY_OVERRIDE := true
 BOARD_VNDK_VERSION := current
 TARGET_MOUNT_POINTS_SYMLINKS := false
+BOARD_SYSTEMSDK_VERSIONS := 34
 
 #target specific runtime prop for qspm
 PRODUCT_PROPERTY_OVERRIDES += \
