@@ -101,8 +101,6 @@ bt.max.hfpclient.connections=1
 # System props for telephony
 # System prop to turn on CdmaLTEPhone always
 telephony.lteOnCdmaDevice=1
-# System prop to enable fetching of QoS parameters via IQtiRadio HAL
-persist.vendor.radio.fetchqos=true
 
 #Simulate sdcard on /data/media
 #
