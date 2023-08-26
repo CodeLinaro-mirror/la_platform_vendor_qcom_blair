@@ -407,17 +407,15 @@ DEVICE_FRAMEWORK_MANIFEST_FILE := device/qcom/blair/framework_manifest.xml
 # Enable compilation of image_generation_tool
 TARGET_USES_IMAGE_GEN_TOOL := true
 
-DEVICE_MANIFEST_FILE := device/qcom/blair/manifest.xml
-
 # QCV allows multiple chipsets to be supported on a single vendor.
-# Add vintf device manifests for chipsets in pineapple QCV family below.
+# Add vintf device manifests for chipsets in blair QCV family below.
 ifeq ($(TARGET_USES_QMAA), true)
 TARGET_USES_QCV := false
 else
 TARGET_USES_QCV := true
 endif
-DEVICE_MANIFEST_SKUS := pineapple
-DEVICE_MANIFEST_PINEAPPLE_FILES := device/qcom/pineapple/manifest_pineapple.xml
+DEVICE_MANIFEST_SKUS := blair
+DEVICE_MANIFEST_BLAIR_FILES := device/qcom/blair/manifest_blair.xml
 DEVICE_MATRIX_FILE   := device/qcom/common/compatibility_matrix.xml
 
 #Audio DLKM
@@ -479,9 +477,21 @@ PRODUCT_COPY_FILES += \
 PRODUCT_FULL_TREBLE_OVERRIDE := true
 PRODUCT_VENDOR_MOVE_ENABLED := true
 PRODUCT_COMPATIBLE_PROPERTY_OVERRIDE := true
-BOARD_VNDK_VERSION := current
 TARGET_MOUNT_POINTS_SYMLINKS := false
 BOARD_SYSTEMSDK_VERSIONS := 34
+
+ifeq (true,$(BUILDING_WITH_VSDK))
+    ALLOW_MISSING_DEPENDENCIES := true
+    TARGET_SKIP_CURRENT_VNDK := true
+    -include vendor/qcom/vsdk_snapshots_config/config.mk
+else
+    BOARD_VNDK_VERSION := current
+    RECOVERY_SNAPSHOT_VERSION := current
+    RAMDISK_SNAPSHOT_VERSION := current
+endif
+
+
+$(warning "BOARD_VNDK_VERSION = $(BOARD_VNDK_VERSION), RECOVERY_SNAPSHOT_VERSION=$(RECOVERY_SNAPSHOT_VERSION), RAMDISK_SNAPSHOT_VERSION=$(RAMDISK_SNAPSHOT_VERSION)")
 
 #target specific runtime prop for qspm
 PRODUCT_PROPERTY_OVERRIDES += \
@@ -504,10 +514,6 @@ PRODUCT_PACKAGES += telephony-ext
 # Vendor property to enable advanced network scanning
 PRODUCT_PROPERTY_OVERRIDES += \
     persist.vendor.radio.enableadvancedscan=true
-
-# Vendor property to enable fetching of QoS parameters via IQtiRadio HAL
-PRODUCT_PROPERTY_OVERRIDES += \
-    persist.vendor.radio.fetchqos=true
 
 # Property to disable ZSL mode
 PRODUCT_PROPERTY_OVERRIDES += \
