@@ -23,8 +23,12 @@ else
 TARGET_EMMC_BOOTLOADER := $(TARGET_BOARD_UNSIGNED_ABL_DIR)/unsigned_abl.elf
 SIGN_ABL := $(PRODUCT_OUT)/abl.elf
 
+SOC_HW_VERSION := 0x90040100
+SOC_VERS := "0x9004 0x9006"
+soc_hw_version = $(SOC_HW_VERSION)
+soc_vers = $(SOC_VERS)
 SECIMAGE_BASE := vendor/qcom/proprietary/sectools
-SECTOOLS_SECURITY_PROFILE := $(SECIMAGE_BASE)/config/integration/secimagev3.xml
+SECTOOLS_SECURITY_PROFILE := $(SECIMAGE_BASE)/config/integration/secimage_eccv3.xml
 SIGN_ID := abl
 INSTALL_FILE_NAME := abl.elf
 
@@ -38,6 +42,8 @@ define sec-image-generate
                 -i $(TARGET_EMMC_BOOTLOADER) \
                 -t $(PRODUCT_OUT)/signed \
                 -g $(SIGN_ID) \
+                --soc_hw_version $(soc_hw_version) \
+                --soc_vers $(soc_vers) \
                 --config=$(SECTOOLS_SECURITY_PROFILE) \
                 --install_file_name=$(INSTALL_FILE_NAME) \
                 --install_base_dir=$(PRODUCT_OUT) \
