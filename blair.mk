@@ -414,8 +414,10 @@ TARGET_USES_QCV := false
 else
 TARGET_USES_QCV := true
 endif
-DEVICE_MANIFEST_SKUS := blair
+DEVICE_MANIFEST_SKUS := blair holi
 DEVICE_MANIFEST_BLAIR_FILES := device/qcom/blair/manifest_blair.xml
+DEVICE_MANIFEST_HOLI_FILES := device/qcom/blair/manifest_holi.xml
+
 DEVICE_MATRIX_FILE   := device/qcom/common/compatibility_matrix.xml
 
 #Audio DLKM
