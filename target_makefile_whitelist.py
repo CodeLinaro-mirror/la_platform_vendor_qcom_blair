@@ -73,6 +73,7 @@ VENDOR_SHELL_WHITELIST = {
 VENDOR_RM_WHITELIST = {
     "vendor/qcom/proprietary/biometrics/fingerprint/QFPCalibration/Android.mk",
     "vendor/qcom/proprietary/biometrics/fingerprint/QFingerprintService/Android.mk",
+    "vendor/qcom/proprietary/common/scripts/Android.mk",
 }
 
 VENDOR_LOCAL_COPY_HEADERS_WHITELIST = {}
@@ -82,7 +83,11 @@ VENDOR_DATETIME_WHITELIST = {
     "vendor/qcom/proprietary/qvr-vndr/tools/qvrdatalogger/Android.mk",
 }
 
-VENDOR_TARGET_PRODUCT_WHITELIST = {}
+VENDOR_TARGET_PRODUCT_WHITELIST = {
+    "vendor/qcom/opensource/core-utils/build/AndroidBoardCommon.mk",
+    "vendor/qcom/opensource/core-utils/build/build.sh",
+    "vendor/qcom/opensource/core-utils/build/build_image_standalone.py",
+}
 
 VENDOR_RECURSIVE_WHITELIST = {}
 
@@ -100,6 +105,8 @@ VENDOR_FOREACH_WHITELIST = {
     "vendor/qcom/proprietary/bluetooth/build/bt-vendor-proprietary-product.mk",
     "vendor/qcom/proprietary/perf-core/profiles.mk",
     "vendor/qcom/proprietary/video/ship/media-external-product.mk",
+    "vendor/qcom/proprietary/common/config/device-vendor-SDM845-pureAOSP.mk",
+    "vendor/qcom/proprietary/common/config/device-vendor-qssi.mk",
 
 }
 
