@@ -68,6 +68,7 @@ VENDOR_SHELL_WHITELIST = {
     "vendor/qcom/proprietary/chi-cdk/api/generated/build/android/Android.mk",
     "vendor/qcom/proprietary/chi-cdk/core/chiframework/common/build/android/Android.mk",
     "vendor/qcom/proprietary/chi-cdk/oem/qcom/chiusecase/build/android/Android.mk",
+    "vendor/qcom/proprietary/commonsys/openclwrapper/Android.mk",
 }
 
 VENDOR_RM_WHITELIST = {
@@ -105,6 +106,7 @@ VENDOR_FOREACH_WHITELIST = {
     "vendor/qcom/proprietary/bluetooth/build/bt-vendor-proprietary-product.mk",
     "vendor/qcom/proprietary/perf-core/profiles.mk",
     "vendor/qcom/proprietary/video/ship/media-external-product.mk",
+    "vendor/qcom/proprietary/common-noship/build/generate_extra_images_prop.mk",
     "vendor/qcom/proprietary/common/config/device-vendor-SDM845-pureAOSP.mk",
     "vendor/qcom/proprietary/common/config/device-vendor-qssi.mk",
 
