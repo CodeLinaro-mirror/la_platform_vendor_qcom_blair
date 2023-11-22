@@ -521,9 +521,6 @@ PRODUCT_PROPERTY_OVERRIDES += \
 PRODUCT_PROPERTY_OVERRIDES += \
     camera.disable_zsl_mode=1
 
-PRODUCT_COPY_FILES += \
-    device/qcom/blair/task_profiles.json:$(TARGET_COPY_OUT_VENDOR)/etc/task_profiles.json
-
 #TEMP Change for METADATA encryption
 PRODUCT_PROPERTY_OVERRIDES += \
      ro.crypto.dm_default_key.options_format.version = 2 \
